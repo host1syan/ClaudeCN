@@ -104,14 +104,13 @@ binary 应用（下载静态可执行文件）：
 
 注意：binary 类型还要求服务端代码 `binaryDownloadUrls()` 里有该 id 对应的下载地址（amd64 + arm64），远程目录给不出 URL——这是防止远程数据变成任意代码执行入口的一部分。
 
-## 当前应用清单（17 个）
+## 当前应用清单（18 个）
 
 | id | 名称 | 类型 | 用途 |
 |---|---|---|---|
 | git | Git | apt | 版本控制 |
 | python3 | Python 3 + pip | apt | Python 运行时与包管理器 |
-| php | PHP 8 | apt | PHP CLI（ondrej PPA） |
-| php-fpm | PHP-FPM | apt | PHP FastCGI 进程管理器（版本可选，默认 8.3.36） |
+| php-fpm | PHP-FPM | apt | PHP 8.3 运行时：CLI + FPM + 常用扩展（版本可选，默认 8.3.36） |
 | node | Node.js LTS | binary | Node.js 运行时（持久卷，重建不丢） |
 | sqlite | SQLite | apt | 嵌入式数据库 CLI |
 | mysql-client | MySQL 客户端 | apt | 连接外部 MySQL |
@@ -125,6 +124,8 @@ binary 应用（下载静态可执行文件）：
 | tmux | tmux | apt | 终端复用器 |
 | caddy | Caddy | binary | 现代 Web 服务器，自动 HTTPS |
 | frp | frp | binary | 内网穿透（frps + frpc） |
+| codegraph | CodeGraph | binary | 代码知识图谱：预索引成符号+调用图，代码探索更快更准（装后自动注册 /codegraph skill） |
+| bugx | BugX | pip | 自主代码审查与测试 agent：并发排查深层 bug、自动跑黑盒/功能测试（装后自动注册 /bugx skill） |
 
 ## 新增一个应用（不改镜像）
 
