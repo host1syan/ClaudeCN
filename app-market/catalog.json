@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-11-28-005",
+  "revision": "2026-11-28-006",
   "apps": [
     {
       "id": "git",
@@ -210,6 +210,28 @@
       "binDirs": [
         "bin"
       ]
+    },
+    {
+      "id": "codegraph",
+      "name": "CodeGraph",
+      "summary": "代码知识图谱：把仓库预索引成符号+调用图，代码探索比 Grep 快且准",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "bin"
+      ],
+      "configHome": "codegraph"
+    },
+    {
+      "id": "bugx",
+      "name": "BugX",
+      "summary": "自主代码审查与测试 agent：并发审计 worker 排查深层 bug，自动跑黑盒与功能测试",
+      "installer": {
+        "type": "pip",
+        "spec": "bugx-cli"
+      },
+      "configHome": "bugx"
     }
   ]
 }
