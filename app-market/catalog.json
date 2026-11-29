@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-11-28-006",
+  "revision": "2026-11-29-007",
   "apps": [
     {
       "id": "git",
@@ -129,10 +129,7 @@
       },
       "binDirs": [
         "bin"
-      ],
-      "panel": {
-        "title": "隧道管理"
-      }
+      ]
     },
     {
       "id": "ripgrep",
@@ -212,6 +209,105 @@
       ]
     },
     {
+      "id": "java",
+      "name": "Java (OpenJDK 21)",
+      "summary": "Java 运行时 + 编译器（OpenJDK 21 LTS，Spring/Maven 项目必备）",
+      "installer": {
+        "type": "apt",
+        "packages": [
+          "openjdk-21-jdk-headless"
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "summary": "Go 编译环境（官方 tar 包装到持久卷，重建不丢）",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "go/bin"
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "summary": "Rust 工具链（rustup minimal：rustc + cargo，装到持久卷）",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "cargo/bin"
+      ]
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET 8 SDK",
+      "summary": ".NET 8 运行时 + SDK（官方 tar 包，aspnet 开发必备）",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "dotnet"
+      ]
+    },
+    {
+      "id": "deno",
+      "name": "Deno",
+      "summary": "新一代 JavaScript/TypeScript 运行时（内置权限模型与标准库）",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "bin"
+      ]
+    },
+    {
+      "id": "bun",
+      "name": "Bun",
+      "summary": "All-in-one JavaScript 运行时：跑脚本/装包/打包/测试一个二进制全包",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "bun/bin"
+      ]
+    },
+    {
+      "id": "composer",
+      "name": "Composer",
+      "summary": "PHP 依赖管理（官方 phar 单文件；需先装 PHP-FPM 提供 PHP CLI）",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "composer"
+      ]
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "summary": "音视频转码/剪辑/推流：最常用的媒体处理工具",
+      "installer": {
+        "type": "apt",
+        "packages": [
+          "ffmpeg"
+        ]
+      }
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "summary": "本地跑大模型（约 1.6GB 下载；无 GPU 环境只适合小模型）",
+      "installer": {
+        "type": "binary"
+      },
+      "binDirs": [
+        "bin"
+      ]
+    },
+    {
       "id": "codegraph",
       "name": "CodeGraph",
       "summary": "代码知识图谱：把仓库预索引成符号+调用图，代码探索比 Grep 快且准",
@@ -220,8 +316,7 @@
       },
       "binDirs": [
         "bin"
-      ],
-      "configHome": "codegraph"
+      ]
     },
     {
       "id": "bugx",
@@ -230,8 +325,7 @@
       "installer": {
         "type": "pip",
         "spec": "bugx-cli"
-      },
-      "configHome": "bugx"
+      }
     }
   ]
 }
