@@ -45,6 +45,8 @@
 | `installer.packages` | apt | 包名数组，每个须匹配 `[A-Za-z0-9][A-Za-z0-9+._@/-]*` |
 | `installer.spec` | pip/npm/bun | 包 spec 字符串，最长 200，只允许 `[A-Za-z0-9@/._:~^-]`（shell 元字符直接拒绝，不做转义） |
 | `installer.aptSources` | apt（可选） | 额外 apt 源 id，只能引用内置 curated 源（见下） |
+| `installer.urls` | binary（可选） | `{ "amd64": "https://…", "arm64": "https://…" }`。**远程目录可以给 binary 应用自带下载地址**，加应用不用重建镜像。只接受 https，主机必须在服务端 `BINARY_URL_HOSTS` 白名单里（github.com 等）；不符合的整对丢弃 |
+| `skill` | 否（可选） | `{ name, description, whenToUse?, argumentHint?, body }`，装后写成 `<CLAUDE_CONFIG_DIR>/skills/<id>/SKILL.md`，卸载时删除。纯 Markdown，不会被执行 |
 | `binDirs` | binary/npm/bun（可选） | 安装后导出到 PATH 的目录名 |
 | `installInputs` | 否（可选） | 安装前选项数组（如版本选择）。每项 `{ key, label, defaultValue?, options?: [{value,label}], required? }`。UI 在点「安装」时弹表单；options 渲染成下拉，defaultValue 是未触碰时的提交值。服务端按声明白名单校验，未知/越界值直接拒绝 |
 | `panel` | 否（可选） | `{ "title": "隧道管理" }` —— 仅声明「这个应用有管理面板」。**面板代码永远随镜像发布，远程目录给不出面板实现** |
@@ -102,9 +104,9 @@ binary 应用（下载静态可执行文件）：
 
 `installInputs` 的取值含义由服务端安装器解释（`options` 是硬白名单，越界值 API 直接 400）。上例中 `8.3.36` 走 Launchpad build 归档的精确 deb 安装（PPA pool 只留每分支最新 patch），`latest` 走普通 PPA 安装。
 
-注意：binary 类型还要求服务端代码 `binaryDownloadUrls()` 里有该 id 对应的下载地址（amd64 + arm64），远程目录给不出 URL——这是防止远程数据变成任意代码执行入口的一部分。
+注意：binary 类型的下载地址写在 `installer.urls`（见字段表），远程目录可以直接带。地址只接受 **https + `BINARY_URL_HOSTS` 白名单主机**（`github.com`、`nodejs.org`、`go.dev` 等），这是防止远程数据变成任意代码执行入口的边界；需要新主机时在服务端 `catalog.ts` 的 `BINARY_URL_HOSTS` 里加。服务端 `binaryDownloadUrls()` 仍作为老条目的兜底。
 
-## 当前应用清单（27 个）
+## 当前应用清单（28 个）
 
 | id | 名称 | 类型 | 用途 |
 |---|---|---|---|
@@ -126,6 +128,7 @@ binary 应用（下载静态可执行文件）：
 | frp | frp | binary | 内网穿透（frps + frpc） |
 | codegraph | CodeGraph | binary | 代码知识图谱：预索引成符号+调用图，代码探索更快更准（装后自动注册 /codegraph skill） |
 | bugx | BugX | pip | 自主代码审查与测试 agent：并发排查深层 bug、自动跑黑盒/功能测试（装后自动注册 /bugx skill） |
+| craft-anything | Craft Anything | binary | 逆向调查与重建引擎：320 个检查工具研究成品软件，结论带证据（装后自动注册 /craft-anything skill） |
 | java | Java (OpenJDK 21) | apt | Java 运行时 + 编译器（OpenJDK 21 LTS） |
 | go | Go | binary | Go 编译环境（官方 tar 包，持久卷） |
 | rust | Rust | binary | Rust 工具链（rustup minimal：rustc + cargo，持久卷） |
