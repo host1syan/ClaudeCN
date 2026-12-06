@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-005",
+  "revision": "2026-12-06-006",
   "apps": [
     {
       "id": "git",
@@ -337,6 +337,22 @@
         "whenToUse": "要弄清某个成品软件（二进制/应用/APK/Electron/WASM/固件/抓包）是怎么工作的、重建某个网站或应用的行为、或需要基于真实检查而非猜测回答「它内部是什么」时",
         "argumentHint": "investigate <target> | rebuild <target> \"<request>\" | doctor",
         "body": "使用 Craft Anything 调查成品软件，并把结论整理成带证据的答案。\n\n## 执行策略\n\n- 直接做，不先解释流程；不总结，只报结果。\n- CLI 在会话 PATH：应用市场安装的 `bin/` 已注入，命令是 `craft-anything-cli`。\n- 工具是 MCP 服务（`craft-anything-cli mcp`）；工具不在当前工具列表里时，先跑 `craft-anything-cli setup --dry-run` 看计划。\n\n## 常见动作\n\n### 调查（默认）\n先用 `core_target_open` 打开目标，再按目标类型选工具集（native / android / apple / web / formats）。每条结论必须带证据 id（`ev_…`）；没有证据的写进 hypothesis。收尾写 handoff，把未解问题记成 unknown。\n\n### 独立跑一次重建\n```bash\ncraft-anything-cli rebuild <url 或 -> \"你的要求\"\n```\n\n### 诊断安装\n```bash\ncraft-anything-cli doctor\n```\n\n## 模式\n\n- **Clean room（默认）**：不读目标的代码/文件/页面源，只从可见信息推断。\n- **Deep**：可读代码与文件。用户要求时才开：`settings_set deep_mode true` 或 `--deep`。\n\n## 注意\n\n- 只分析用户拥有或获授权检查的软件；不绕 DRM、登录或反作弊。\n- 静态分析不运行目标；别把静态证据说成运行时行为。\n- 不把密钥、cookie、个人数据写进笔记、发现或 handoff。\n- 卸载 Craft Anything 会同时移除本 skill 与 CLI。"
+      }
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "summary": "内存数据库 / 缓存：键值存储、会话缓存、消息队列（测试用远程条目）",
+      "installer": {
+        "type": "apt",
+        "packages": [
+          "redis-server",
+          "redis-tools"
+        ]
+      },
+      "panel": {
+        "title": "Redis 缓存",
+        "script": "https://raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/panels/redis/panel.ts"
       }
     }
   ]
