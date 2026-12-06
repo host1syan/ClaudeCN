@@ -30,7 +30,9 @@ async function run(argv: string[]): Promise<{ code: number; stdout: string; stde
 
 async function version(): Promise<string> {
   const res = await run(['redis-server', '--version'])
-  return (res.stdout.match(/v=([0-9.]+)/)?.[1] ?? res.stdout || res.stderr || '').trim().slice(0, 40)
+  const raw = res.stdout || res.stderr || ''
+  const m = raw.match(/v=([0-9.]+)/)
+  return (m?.[1] ?? raw).trim().slice(0, 40)
 }
 
 async function ping(): Promise<string> {
