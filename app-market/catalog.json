@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-002",
+  "revision": "2026-12-06-003",
   "apps": [
     {
       "id": "git",
@@ -267,7 +267,10 @@
       "name": "Composer",
       "summary": "PHP 依赖管理（官方 phar 单文件；需先装 PHP-FPM 提供 PHP CLI）",
       "installer": {
-        "type": "binary"
+        "type": "binary",
+        "requires": [
+          "php-fpm"
+        ]
       }
     },
     {

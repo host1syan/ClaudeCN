@@ -44,6 +44,7 @@
 | `installer.type` | 是 | `apt` \| `pip` \| `npm` \| `bun` \| `binary` |
 | `installer.packages` | apt | 包名数组，每个须匹配 `[A-Za-z0-9][A-Za-z0-9+._@/-]*` |
 | `installer.spec` | pip/npm/bun | 包 spec 字符串，最长 200，只允许 `[A-Za-z0-9@/._:~^-]`（shell 元字符直接拒绝，不做转义） |
+| `installer.requires` | binary/pip/npm/bun（可选） | 依赖的应用 id 数组，安装前自动先装（只认目录里已有的 id）。例：composer 需要 `["php-fpm"]`，否则装上后运行时报找不到 `php` |
 | `installer.aptSources` | apt（可选） | 额外 apt 源 id，只能引用内置 curated 源（见下） |
 | `installer` 合并 | 否 | 同 id 已内置时，远程条目的 `installer` 与内置**逐字段合并**：只覆盖你写出来的字段，没写的（如 `packages`/`aptSources`/`urls`）保留内置值。只给 `name`/`summary` 做改写的条目不会抹掉下载计划 |
 | `installer.urls` | binary（可选） | `{ "amd64": "https://…", "arm64": "https://…" }`。**远程目录可以给 binary 应用自带下载地址**，加应用不用重建镜像。只接受 https，主机必须在服务端 `BINARY_URL_HOSTS` 白名单里（github.com 等）；不符合的整对丢弃 |
