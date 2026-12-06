@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-003",
+  "revision": "2026-12-06-004",
   "apps": [
     {
       "id": "git",
@@ -301,6 +301,10 @@
       "summary": "代码知识图谱：把仓库预索引成符号+调用图，代码探索比 Grep 快且准",
       "installer": {
         "type": "binary"
+      },
+      "panel": {
+        "title": "CodeGraph 代码知识图谱",
+        "script": "https://cdn.jsdelivr.net/gh/host1syan/ClaudeCN@main/app-market/panels/codegraph/panel.ts"
       }
     },
     {

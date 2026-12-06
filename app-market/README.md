@@ -51,7 +51,7 @@
 | `skill` | 否（可选） | `{ name, description, whenToUse?, argumentHint?, body }`，装后写成 `<CLAUDE_CONFIG_DIR>/skills/<id>/SKILL.md`，卸载时删除。纯 Markdown，不会被执行 |
 | `binDirs` | binary/npm/bun（**仅远程独有 id 有效**） | 安装后导出到 PATH 的目录名。**同 id 已内置时以镜像里的内置声明为准**（解包布局由安装器代码决定，远程写错只会把 PATH 指到空目录），远程值被忽略 |
 | `installInputs` | 否（可选） | 安装前选项数组（如版本选择）。每项 `{ key, label, defaultValue?, options?: [{value,label}], required? }`。UI 在点「安装」时弹表单；options 渲染成下拉，defaultValue 是未触碰时的提交值。服务端按声明白名单校验，未知/越界值直接拒绝 |
-| `panel` | 否（可选） | `{ "title": "隧道管理" }` —— 仅声明「这个应用有管理面板」。**面板代码永远随镜像发布，远程目录给不出面板实现** |
+| `panel` | 否（可选） | `{ "title": "隧道管理", "script": "https://…/panel.ts" }`。`script` 让**面板代码随应用下发**：安装时下载到持久卷、请求时动态加载，加一个带面板的应用不需要新镜像。只接受 https 且主机在白名单（`cdn.jsdelivr.net`、`raw.githubusercontent.com`、`github.com` 等）。**只写 `title` 表示面板随镜像内置**（老应用、或需要极特殊权限的面板）。面板模块通过 `../sdk.ts` 使用 `fs/path/realExec/bin paths`，见目录下 `panels/` 示例 |
 
 当前内置 curated apt 源只有一个：`ondrej-php`（ondrej/php PPA，PHP 8.x）。需要新源时服务端代码里的 `CURATED_APT_SOURCES` 要同步加。
 
