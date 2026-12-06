@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-04-001",
+  "revision": "2026-12-06-001",
   "apps": [
     {
       "id": "git",
@@ -59,7 +59,10 @@
           ],
           "required": true
         }
-      ]
+      ],
+      "panel": {
+        "title": "PHP-FPM"
+      }
     },
     {
       "id": "node",
@@ -129,7 +132,10 @@
       },
       "binDirs": [
         "bin"
-      ]
+      ],
+      "panel": {
+        "title": "隧道管理"
+      }
     },
     {
       "id": "ripgrep",
@@ -173,6 +179,9 @@
         "packages": [
           "aria2"
         ]
+      },
+      "panel": {
+        "title": "aria2 下载器"
       }
     },
     {
@@ -195,7 +204,10 @@
       },
       "binDirs": [
         "bin"
-      ]
+      ],
+      "panel": {
+        "title": "Caddy Web 服务器"
+      }
     },
     {
       "id": "frp",
@@ -206,7 +218,10 @@
       },
       "binDirs": [
         "bin"
-      ]
+      ],
+      "panel": {
+        "title": "frp 内网穿透"
+      }
     },
     {
       "id": "java",
@@ -305,7 +320,10 @@
       },
       "binDirs": [
         "bin"
-      ]
+      ],
+      "panel": {
+        "title": "Ollama 本地模型"
+      }
     },
     {
       "id": "codegraph",
