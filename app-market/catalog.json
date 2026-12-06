@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-004",
+  "revision": "2026-12-06-005",
   "apps": [
     {
       "id": "git",
@@ -304,7 +304,7 @@
       },
       "panel": {
         "title": "CodeGraph 代码知识图谱",
-        "script": "https://cdn.jsdelivr.net/gh/host1syan/ClaudeCN@main/app-market/panels/codegraph/panel.ts"
+        "script": "https://raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/panels/codegraph/panel.ts"
       }
     },
     {
