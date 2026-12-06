@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-006",
+  "revision": "2026-12-06-007",
   "apps": [
     {
       "id": "git",
@@ -342,7 +342,7 @@
     {
       "id": "redis",
       "name": "Redis",
-      "summary": "内存数据库 / 缓存：键值存储、会话缓存、消息队列（测试用远程条目）",
+      "summary": "内存数据库 / 缓存：键值存储、会话缓存、消息队列（带状态与启动面板）",
       "installer": {
         "type": "apt",
         "packages": [

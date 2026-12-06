@@ -1,8 +1,8 @@
 # 应用市场（App Market）
 
-容器部署下的应用市场，让 ClaudeCN 容器里能按需安装服务端工具（git、python、php-fpm、node、cloudflared、rclone、frp 等 17 个）。
+容器部署下的应用市场，让 ClaudeCN 容器里能按需安装服务端工具（git、python、php-fpm、node、cloudflared、rclone、frp 等 29 个）。
 
-本目录是**远程目录（remote catalog）**的发布处：服务端通过 jsDelivr 拉取这里的 `catalog.json`，与镜像内置的应用列表**合并**（远端新增条目，远端缺的内置应用保持可见，旧远端数据不会压掉新内置应用）。往目录里加一个应用**不需要重新构建镜像**。
+本目录是**远程目录（remote catalog）**的发布处：服务端通过 raw.githubusercontent.com 拉取这里的 `catalog.json`，与镜像内置的应用列表**合并**（远端新增条目，远端缺的内置应用保持可见，旧远端数据不会压掉新内置应用）。往目录里加一个应用**不需要重新构建镜像**。
 
 ## 工作机制
 
@@ -107,7 +107,7 @@ binary 应用（下载静态可执行文件）：
 
 注意：binary 类型的下载地址写在 `installer.urls`（见字段表），远程目录可以直接带。地址只接受 **https + `BINARY_URL_HOSTS` 白名单主机**（`github.com`、`nodejs.org`、`go.dev` 等），这是防止远程数据变成任意代码执行入口的边界；需要新主机时在服务端 `catalog.ts` 的 `BINARY_URL_HOSTS` 里加。服务端 `binaryDownloadUrls()` 仍作为老条目的兜底。
 
-## 当前应用清单（28 个）
+## 当前应用清单（29 个）
 
 | id | 名称 | 类型 | 用途 |
 |---|---|---|---|
@@ -139,19 +139,62 @@ binary 应用（下载静态可执行文件）：
 | composer | Composer | binary | PHP 依赖管理（需先装 PHP-FPM） |
 | ffmpeg | FFmpeg | apt | 音视频转码/剪辑/推流 |
 | ollama | Ollama | binary | 本地跑大模型（约 1.6GB；无 GPU 只适合小模型） |
+| redis | Redis | apt | 内存数据库 / 缓存（带状态与启动面板，面板代码随应用下发） |
 
 ## 新增一个应用（不改镜像）
 
 1. 在本目录 `catalog.json` 的 `apps` 里加一个条目，遵守上面的字段规范。
-2. 递增 `revision`。
-3. 提交推送后 jsDelivr 会在几分钟内生效（必要时 purge：`curl https://purge.jsdelivr.net/gh/host1syan/ClaudeCN@main/app-market/catalog.json`）。
-4. 应用市场 UI 里点刷新即可看到新应用。
+2. 需要管理面板的，把面板模块放到 `panels/<id>/panel.ts`，条目里写 `"panel": { "title": "...", "script": "https://raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/panels/<id>/panel.ts" }`（见下一节）。
+3. 递增 `revision`。
+4. 提交推送。服务端每分钟重新拉一次目录（拉取失败保留旧副本），**不需要重启、不需要新镜像**：发布后一分钟内应用市场 UI 就能看到新应用。
 
-限制：
+限制（现在只剩这些）：
 
-- `apt` / `pip` 类型可以直接加（安装走系统包管理器，无额外服务端代码）。
-- `binary` 类型需要在服务端代码加下载 URL（见上），所以要发版。
-- `npm` / `bun` 类型直接加 spec 即可。
+- `apt` / `pip` / `npm` / `bun`：直接加，安装走包管理器。
+- `binary`：远程条目自带 `installer.urls` 即可，同样不用发版。只有在**新增一类下载布局**（比如新的压缩格式）时才需要改服务端。
+
+## 应用配套面板（per-app panel）
+
+部分应用可以带一个**管理面板**：设置 → 应用市场 → 应用卡片上的「面板」按钮，打开后能看到应用的状态（如 cloudflared 的隧道列表）并执行面板声明的操作。
+
+**面板随应用下发，不随镜像走。** 加一个带面板的应用同样不需要发版：
+
+| 面板形态 | 怎么下发 |
+|---|---|
+| 应用自带 Web UI | 面板模块导出 `proxyTarget: { port }`，UI 用 iframe 反代应用自己的页面 |
+| 需要服务端读状态/执行动作 | 面板模块导出 `fetchState`（和可选 `runAction`），条目写 `panel.script` |
+
+安装时服务端把 `panel.script` 下载到持久卷 `<config>/claude-cn/app-market/panels/<id>/panel.ts`，并按需旁写 `panels/sdk.ts`；请求时动态 `import()`，模块结构校验不过就不显示面板入口。模块通过 SDK 拿 `fs / path / realExec / binaryInstallRoot / packageInstallRoot / appConfigHome / panelDir`，与系统交互走 `Exec` seam（argv 数组、无 shell）。
+
+可靠性保证（都是实测过的）：
+
+- **已安装的老应用**：远程目录后来才给它加 `panel.script` 时，重新点「安装」会补下载面板，不用卸载重装。
+- **面板文件损坏/加载失败**：同样按「缺失」处理，重新点「安装」会重新下载并替换。
+- **刚推送的面板源码**：安装时会真的 `import` 一次做校验；失败会改走 GitHub contents API 重取（raw 的 `@main` 有 5 分钟 CDN 缓存），仍失败才让任务报错并把坏文件删掉——不会留下一个「看着装好了但永远打不开」的面板。
+
+### 新增一个面板（不需要发版）
+
+1. 建 `panels/<id>/panel.ts`，按下面的结构导出（示例见 `panels/redis/panel.ts`、`panels/codegraph/panel.ts`）：
+
+   ```ts
+   import { sdk } from '../sdk.ts'
+   const { realExec, fs, path, binaryInstallRoot } = sdk
+
+   export const panel = {
+     title: '我的面板',
+     async fetchState() {
+       // 失败不要抛——把信息放进 notes，UI 会渲染
+       return { title: '我的面板', fields: [], rows: [], notes: [], actions: [], fetchedAt: Date.now() }
+     },
+     async runAction(_exec: unknown, actionId: string, input: Record<string, string>) {
+       return { id: actionId, ok: true, message: '...' }
+     },
+   }
+   export default panel
+   ```
+
+2. catalog 条目的 `panel.script` 指向它的 raw URL（主机必须在白名单；`raw.githubusercontent.com`、`github.com`、`cdn.jsdelivr.net` 都可以）。
+3. 没有必要改 `src/server/services/appMarket/panels/index.ts`，也不需要发版。只有确实需要访问服务端私有能力（内置模块注册表）时才写镜像内置面板。
 
 ## 应用配套面板（per-app panel）
 
@@ -225,6 +268,7 @@ type AppPanelState = {
 
 ## 目录文件
 
-- `catalog.json` —— 远程目录本体（服务端经 jsDelivr 拉取，URL：`cdn.jsdelivr.net/gh/host1syan/ClaudeCN@main/app-market/catalog.json`）。
+- `catalog.json` —— 远程目录本体（服务端从 `raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/catalog.json` 拉取，URL 常量 `REMOTE_CATALOG_URL`）。改用了 raw 而不是 jsDelivr，因为 jsDelivr 对 `@main` 缓存数小时，推送后仍返回旧 revision。
+- `panels/<id>/panel.ts` —— 该应用的面板模块，随应用下发（见上一节）。
 
 镜像内置目录在服务端仓库 `src/server/services/appMarket/catalog.ts`，两边字段规范一致。
