@@ -4,6 +4,8 @@
 
 本目录是**远程目录（remote catalog）**的发布处：服务端通过 raw.githubusercontent.com 拉取这里的 `catalog.json`，与镜像内置的应用列表**合并**（远端新增条目，远端缺的内置应用保持可见，旧远端数据不会压掉新内置应用）。往目录里加一个应用**不需要重新构建镜像**。
 
+这个地址只是**默认值**：设置 → 应用市场 →「目录来源」可以改填任意 http(s) 地址，指向另一个格式相同的 `catalog.json`（自建市场通常就是内网 http 镜像 + 非标准端口）。改完立刻切换并持久化，重启容器不丢；点「恢复默认」回到公开仓。所以自建市场可以直接照抄本目录的结构发布。
+
 ## 工作机制
 
 ```
@@ -45,15 +47,24 @@
 | `installer.packages` | apt | 包名数组，每个须匹配 `[A-Za-z0-9][A-Za-z0-9+._@/-]*` |
 | `installer.spec` | pip/npm/bun | 包 spec 字符串，最长 200，只允许 `[A-Za-z0-9@/._:~^-]`（shell 元字符直接拒绝，不做转义） |
 | `installer.requires` | binary/pip/npm/bun（可选） | 依赖的应用 id 数组，安装前自动先装（只认目录里已有的 id）。例：composer 需要 `["php-fpm"]`，否则装上后运行时报找不到 `php` |
-| `installer.aptSources` | apt（可选） | 额外 apt 源 id，只能引用内置 curated 源（见下） |
+| `installer.aptSources` | apt（可选） | 额外 apt 源。字符串 = 引用内置 curated 源 id；对象 = 完整声明 `{ id, name, url, key 或 keyUrl, suite?, components? }`，**自建市场可以这样加自己的 PPA，不用发版**。`id`/`suite`/`components` 限定字符集（不能逃出 sources.list 那一行），`url`/`keyUrl` 需 http(s) 且不能带凭据，`key` 是 40 位大写指纹（走 keyserver.ubuntu.com） |
 | `installer` 合并 | 否 | 同 id 已内置时，远程条目的 `installer` 与内置**逐字段合并**：只覆盖你写出来的字段，没写的（如 `packages`/`aptSources`/`urls`）保留内置值。只给 `name`/`summary` 做改写的条目不会抹掉下载计划 |
-| `installer.urls` | binary（可选） | `{ "amd64": "https://…", "arm64": "https://…" }`。**远程目录可以给 binary 应用自带下载地址**，加应用不用重建镜像。只接受 https，主机必须在服务端 `BINARY_URL_HOSTS` 白名单里（github.com 等）；不符合的整对丢弃 |
+| `installer.urls` | binary（可选） | `{ "amd64": "https://…", "arm64": "https://…" }`。**远程目录可以给 binary 应用自带下载地址**，加应用不用重建镜像。地址只要求 http(s) 且不带内嵌凭据——**没有主机白名单、没有 https-only、不限端口**（自建市场常用内网 http 镜像）。不符合的整对丢弃 |
 | `skill` | 否（可选） | `{ name, description, whenToUse?, argumentHint?, body }`，装后写成 `<CLAUDE_CONFIG_DIR>/skills/<id>/SKILL.md`，卸载时删除。纯 Markdown，不会被执行 |
 | `binDirs` | binary/npm/bun（**仅远程独有 id 有效**） | 安装后导出到 PATH 的目录名。**同 id 已内置时以镜像里的内置声明为准**（解包布局由安装器代码决定，远程写错只会把 PATH 指到空目录），远程值被忽略 |
 | `installInputs` | 否（可选） | 安装前选项数组（如版本选择）。每项 `{ key, label, defaultValue?, options?: [{value,label}], required? }`。UI 在点「安装」时弹表单；options 渲染成下拉，defaultValue 是未触碰时的提交值。服务端按声明白名单校验，未知/越界值直接拒绝 |
-| `panel` | 否（可选） | `{ "title": "隧道管理", "script": "https://…/panel.ts" }`。`script` 让**面板代码随应用下发**：安装时下载到持久卷、请求时动态加载，加一个带面板的应用不需要新镜像。只接受 https 且主机在白名单（`cdn.jsdelivr.net`、`raw.githubusercontent.com`、`github.com` 等）。**只写 `title` 表示面板随镜像内置**（老应用、或需要极特殊权限的面板）。面板模块通过 `../sdk.ts` 使用 `fs/path/realExec/bin paths`，见目录下 `panels/` 示例 |
+| `panel` | 否（可选） | `{ "title": "隧道管理", "script": "https://…/panel.ts" }`。`script` 让**面板代码随应用下发**：安装时下载到持久卷、请求时动态加载，加一个带面板的应用不需要新镜像。地址只要求 http(s) 且不带凭据（**没有主机白名单**，自建市场可以直接托管面板）。**只写 `title` 表示面板随镜像内置**（老应用）。面板模块通过 `../sdk.ts` 使用 `fs/path/realExec/bin paths`，见目录下 `panels/` 示例 |
 
-当前内置 curated apt 源只有一个：`ondrej-php`（ondrej/php PPA，PHP 8.x）。需要新源时服务端代码里的 `CURATED_APT_SOURCES` 要同步加。
+当前内置 curated apt 源只有一个：`ondrej-php`（ondrej/php PPA，PHP 8.x）。自建市场不必动服务端代码——把完整的 `AptSourceDecl` 写进 `installer.aptSources` 即可。
+
+### 地址规则
+
+所有由目录提供的 URL（`installer.urls`、`panel.script`、`installer.aptSources[].url` / `keyUrl`）只校验两件事：
+
+1. 协议是 `http` 或 `https`；
+2. URL 里没有内嵌用户名/密码。
+
+主机、端口、是否 https 都不限制。这些 URL 只作为 `curl` 的一个 argv 传入、从不拼进 shell 字符串，所以「不能带凭据」纯粹是避免它们进日志。目录本身仍然是**数据**：字段清洗按白名单逐字段进行，未知字段丢弃。
 
 ### 示例
 
@@ -105,7 +116,7 @@ binary 应用（下载静态可执行文件）：
 
 `installInputs` 的取值含义由服务端安装器解释（`options` 是硬白名单，越界值 API 直接 400）。上例中 `8.3.36` 走 Launchpad build 归档的精确 deb 安装（PPA pool 只留每分支最新 patch），`latest` 走普通 PPA 安装。
 
-注意：binary 类型的下载地址写在 `installer.urls`（见字段表），远程目录可以直接带。地址只接受 **https + `BINARY_URL_HOSTS` 白名单主机**（`github.com`、`nodejs.org`、`go.dev` 等），这是防止远程数据变成任意代码执行入口的边界；需要新主机时在服务端 `catalog.ts` 的 `BINARY_URL_HOSTS` 里加。服务端 `binaryDownloadUrls()` 仍作为老条目的兜底。
+注意：binary 类型的下载地址写在 `installer.urls`（见字段表），远程目录可以直接带。地址只要求 **http(s) 且不带内嵌凭据**，没有主机白名单（规则见上面「地址规则」）。服务端 `binaryDownloadUrls()` 仍作为老条目的兜底。
 
 ## 当前应用清单（29 个）
 
@@ -193,20 +204,18 @@ binary 应用（下载静态可执行文件）：
    export default panel
    ```
 
-2. catalog 条目的 `panel.script` 指向它的 raw URL（主机必须在白名单；`raw.githubusercontent.com`、`github.com`、`cdn.jsdelivr.net` 都可以）。
-3. 没有必要改 `src/server/services/appMarket/panels/index.ts`，也不需要发版。只有确实需要访问服务端私有能力（内置模块注册表）时才写镜像内置面板。
+2. catalog 条目的 `panel.script` 指向它的 URL（任意 http(s)，自建市场可以托管在自己的服务器上）。
+3. 没有必要改 `src/server/services/appMarket/panels/index.ts`，也不需要发版。内置 `panels/<id>.ts` 只是老应用的兜底。
 
-## 应用配套面板（per-app panel）
+### 重装即换代码（不需要重启进程）
 
-部分应用可以带一个**管理面板**：设置 → 应用市场 → 应用卡片上的「面板」按钮，打开后能看到应用的状态（如 cloudflared 的隧道列表）并执行面板声明的操作（如查看版本）。
+面板按**内容寻址**加载：服务端先把 TS 源码转译，再从 `data:text/javascript` 动态 `import()`。Bun 的模块缓存按文件路径做 key、忽略 `?v=` query，所以早先「重新下载同名文件 + 加 query」会让旧代码继续跑；现在改的是 URL 内容本身，重装后下一次请求就是新代码。
 
-架构原则：
+## 应用配套面板（老机制：面板编译进镜像）
 
-- **面板代码随镜像走**（服务端进程内的 TS 模块，位于仓库 `src/server/services/appMarket/panels/<appId>.ts`），永不来自远程目录。远程目录只能声明「这个应用有面板」（`panel: { title }`），不能提供面板实现——远程数据永远是数据，不是代码。
-- 面板通过 `Exec` seam 与系统交互：argv 数组、无 shell，注入的执行器让单测可以伪造命令输出。
-- 面板声明的 action 与其实现必须在同一份镜像代码里，远程目录无法新增 action。
+内置应用的面板可以随镜像走（服务端进程内的 TS 模块，仓库 `src/server/services/appMarket/panels/<appId>.ts`）。远程目录只能声明「这个应用有面板」（`panel: { title }`）并引用内置实现，不能提供代码——远程数据永远是数据。面板通过 `Exec` seam 与系统交互：argv 数组、无 shell。
 
-### 新增一个面板（需要发版）
+### 新增一个内置面板（需要发版）
 
 1. 在 `src/server/services/appMarket/panels/<appId>.ts` 实现 `AppPanel`：
 
@@ -268,7 +277,7 @@ type AppPanelState = {
 
 ## 目录文件
 
-- `catalog.json` —— 远程目录本体（服务端从 `raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/catalog.json` 拉取，URL 常量 `REMOTE_CATALOG_URL`）。改用了 raw 而不是 jsDelivr，因为 jsDelivr 对 `@main` 缓存数小时，推送后仍返回旧 revision。
+- `catalog.json` —— 远程目录本体（服务端默认从 `raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/catalog.json` 拉取，常量 `REMOTE_CATALOG_URL`；设置页可改指向别处）。改用了 raw 而不是 jsDelivr，因为 jsDelivr 对 `@main` 缓存数小时，推送后仍返回旧 revision。raw 本身也有最长 5 分钟的 CDN 缓存，所以刚推送的改动最多 5 分钟后生效。
 - `panels/<id>/panel.ts` —— 该应用的面板模块，随应用下发（见上一节）。
 
 镜像内置目录在服务端仓库 `src/server/services/appMarket/catalog.ts`，两边字段规范一致。
