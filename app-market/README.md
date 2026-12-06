@@ -45,9 +45,10 @@
 | `installer.packages` | apt | 包名数组，每个须匹配 `[A-Za-z0-9][A-Za-z0-9+._@/-]*` |
 | `installer.spec` | pip/npm/bun | 包 spec 字符串，最长 200，只允许 `[A-Za-z0-9@/._:~^-]`（shell 元字符直接拒绝，不做转义） |
 | `installer.aptSources` | apt（可选） | 额外 apt 源 id，只能引用内置 curated 源（见下） |
+| `installer` 合并 | 否 | 同 id 已内置时，远程条目的 `installer` 与内置**逐字段合并**：只覆盖你写出来的字段，没写的（如 `packages`/`aptSources`/`urls`）保留内置值。只给 `name`/`summary` 做改写的条目不会抹掉下载计划 |
 | `installer.urls` | binary（可选） | `{ "amd64": "https://…", "arm64": "https://…" }`。**远程目录可以给 binary 应用自带下载地址**，加应用不用重建镜像。只接受 https，主机必须在服务端 `BINARY_URL_HOSTS` 白名单里（github.com 等）；不符合的整对丢弃 |
 | `skill` | 否（可选） | `{ name, description, whenToUse?, argumentHint?, body }`，装后写成 `<CLAUDE_CONFIG_DIR>/skills/<id>/SKILL.md`，卸载时删除。纯 Markdown，不会被执行 |
-| `binDirs` | binary/npm/bun（可选） | 安装后导出到 PATH 的目录名 |
+| `binDirs` | binary/npm/bun（**仅远程独有 id 有效**） | 安装后导出到 PATH 的目录名。**同 id 已内置时以镜像里的内置声明为准**（解包布局由安装器代码决定，远程写错只会把 PATH 指到空目录），远程值被忽略 |
 | `installInputs` | 否（可选） | 安装前选项数组（如版本选择）。每项 `{ key, label, defaultValue?, options?: [{value,label}], required? }`。UI 在点「安装」时弹表单；options 渲染成下拉，defaultValue 是未触碰时的提交值。服务端按声明白名单校验，未知/越界值直接拒绝 |
 | `panel` | 否（可选） | `{ "title": "隧道管理" }` —— 仅声明「这个应用有管理面板」。**面板代码永远随镜像发布，远程目录给不出面板实现** |
 
@@ -74,7 +75,6 @@ binary 应用（下载静态可执行文件）：
   "name": "Cloudflare Tunnel",
   "summary": "cloudflared 客户端：把内网服务通过隧道发布到公网",
   "installer": { "type": "binary" },
-  "binDirs": ["bin"],
   "panel": { "title": "隧道管理" }
 }
 ```

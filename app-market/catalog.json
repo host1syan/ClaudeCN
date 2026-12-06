@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-001",
+  "revision": "2026-12-06-002",
   "apps": [
     {
       "id": "git",
@@ -70,10 +70,7 @@
       "summary": "Node.js 运行时（静态二进制，装到持久卷，重建不丢）",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "bin"
-      ]
+      }
     },
     {
       "id": "sqlite",
@@ -130,9 +127,6 @@
       "installer": {
         "type": "binary"
       },
-      "binDirs": [
-        "bin"
-      ],
       "panel": {
         "title": "隧道管理"
       }
@@ -202,9 +196,6 @@
       "installer": {
         "type": "binary"
       },
-      "binDirs": [
-        "bin"
-      ],
       "panel": {
         "title": "Caddy Web 服务器"
       }
@@ -216,9 +207,6 @@
       "installer": {
         "type": "binary"
       },
-      "binDirs": [
-        "bin"
-      ],
       "panel": {
         "title": "frp 内网穿透"
       }
@@ -240,10 +228,7 @@
       "summary": "Go 编译环境（官方 tar 包装到持久卷，重建不丢）",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "go/bin"
-      ]
+      }
     },
     {
       "id": "rust",
@@ -251,10 +236,7 @@
       "summary": "Rust 工具链（rustup minimal：rustc + cargo，装到持久卷）",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "cargo/bin"
-      ]
+      }
     },
     {
       "id": "dotnet",
@@ -262,10 +244,7 @@
       "summary": ".NET 8 运行时 + SDK（官方 tar 包，aspnet 开发必备）",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "dotnet"
-      ]
+      }
     },
     {
       "id": "deno",
@@ -273,10 +252,7 @@
       "summary": "新一代 JavaScript/TypeScript 运行时（内置权限模型与标准库）",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "bin"
-      ]
+      }
     },
     {
       "id": "bun",
@@ -284,10 +260,7 @@
       "summary": "All-in-one JavaScript 运行时：跑脚本/装包/打包/测试一个二进制全包",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "bun/bin"
-      ]
+      }
     },
     {
       "id": "composer",
@@ -295,10 +268,7 @@
       "summary": "PHP 依赖管理（官方 phar 单文件；需先装 PHP-FPM 提供 PHP CLI）",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "composer"
-      ]
+      }
     },
     {
       "id": "ffmpeg",
@@ -318,9 +288,6 @@
       "installer": {
         "type": "binary"
       },
-      "binDirs": [
-        "bin"
-      ],
       "panel": {
         "title": "Ollama 本地模型"
       }
@@ -331,10 +298,7 @@
       "summary": "代码知识图谱：把仓库预索引成符号+调用图，代码探索比 Grep 快且准",
       "installer": {
         "type": "binary"
-      },
-      "binDirs": [
-        "bin"
-      ]
+      }
     },
     {
       "id": "bugx",
