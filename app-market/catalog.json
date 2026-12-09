@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06-007",
+  "revision": "2026-12-09-001",
   "apps": [
     {
       "id": "git",
@@ -354,6 +354,20 @@
         "title": "Redis 缓存",
         "script": "https://raw.githubusercontent.com/host1syan/ClaudeCN/main/app-market/panels/redis/panel.ts"
       }
+    },
+    {
+      "id": "hfhub",
+      "name": "HFHub",
+      "summary": "HuggingFace 存储管理器：多 token / 多仓库挂载，文件浏览上传下载、定时同步（上行/下行/双向）、super-squash 压缩历史，把 HF 仓库当网盘用（内置 Web UI，安装后经应用面板打开）",
+      "installer": {
+        "type": "binary",
+        "urls": {
+          "amd64": "https://github.com/host1syan/HFHub/releases/download/v0.1.0/hfhub-linux-amd64",
+          "arm64": "https://github.com/host1syan/HFHub/releases/download/v0.1.0/hfhub-linux-arm64"
+        }
+      },
+      "binDirs": ["."],
+      "configHome": "hfhub"
     }
   ]
 }

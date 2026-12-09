@@ -1,6 +1,6 @@
 # 应用市场（App Market）
 
-容器部署下的应用市场，让 ClaudeCN 容器里能按需安装服务端工具（git、python、php-fpm、node、cloudflared、rclone、frp 等 29 个）。
+容器部署下的应用市场，让 ClaudeCN 容器里能按需安装服务端工具（git、python、php-fpm、node、cloudflared、rclone、frp 等 30 个）。
 
 本目录是**远程目录（remote catalog）**的发布处：服务端通过 raw.githubusercontent.com 拉取这里的 `catalog.json`，与镜像内置的应用列表**合并**（远端新增条目，远端缺的内置应用保持可见，旧远端数据不会压掉新内置应用）。往目录里加一个应用**不需要重新构建镜像**。
 
@@ -118,7 +118,7 @@ binary 应用（下载静态可执行文件）：
 
 注意：binary 类型的下载地址写在 `installer.urls`（见字段表），远程目录可以直接带。地址只要求 **http(s) 且不带内嵌凭据**，没有主机白名单（规则见上面「地址规则」）。服务端 `binaryDownloadUrls()` 仍作为老条目的兜底。
 
-## 当前应用清单（29 个）
+## 当前应用清单（30 个）
 
 | id | 名称 | 类型 | 用途 |
 |---|---|---|---|
@@ -151,6 +151,7 @@ binary 应用（下载静态可执行文件）：
 | ffmpeg | FFmpeg | apt | 音视频转码/剪辑/推流 |
 | ollama | Ollama | binary | 本地跑大模型（约 1.6GB；无 GPU 只适合小模型） |
 | redis | Redis | apt | 内存数据库 / 缓存（带状态与启动面板，面板代码随应用下发） |
+| hfhub | HFHub | binary | HuggingFace 存储管理器：多 token/多仓库，文件浏览、定时同步、super-squash（内置 Web UI，单二进制） |
 
 ## 新增一个应用（不改镜像）
 
