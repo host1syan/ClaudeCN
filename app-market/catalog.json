@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-09-004",
+  "revision": "2026-12-13-001",
   "apps": [
     {
       "id": "git",
@@ -362,8 +362,8 @@
       "installer": {
         "type": "binary",
         "urls": {
-          "amd64": "https://github.com/host1syan/HFHub/releases/download/v0.1.3/hfhub-linux-amd64",
-          "arm64": "https://github.com/host1syan/HFHub/releases/download/v0.1.3/hfhub-linux-arm64"
+          "amd64": "https://github.com/host1syan/HFHub/releases/download/v0.1.4/hfhub-linux-amd64",
+          "arm64": "https://github.com/host1syan/HFHub/releases/download/v0.1.4/hfhub-linux-arm64"
         }
       },
       "binDirs": ["."],
